@@ -177,6 +177,7 @@ MODULE SPS_VARS
   !4 = Kriek & Conroy (2013) attenuation model
   !5 = Gordon et al. (2003) SMC bar extinction
   !6 = Reddy et al. (2015) attenuation
+  !7 = Modified Calzetti attenuation (Noll+2009, Salim+2018) 
   INTEGER :: dust_type=0
 
   !IMF definition

@@ -41,24 +41,35 @@ SUBROUTINE ADD_DUST(pset,csp1,csp2,specdust,mdust,ncsp1,ncsp2,nebdust)
   REAL(SP), INTENT(out) :: mdust
   REAL(SP), DIMENSION(nemline), INTENT(in) :: ncsp1,ncsp2
   REAL(SP), DIMENSION(nemline), INTENT(out) :: nebdust
-  INTEGER :: i,qlo,ulo,iself=0
+  INTEGER :: qlo,ulo,iself=0
   REAL(SP), DIMENSION(nspec)  :: diff_dust,tau_diff,cspi,cspy
   REAL(SP), DIMENSION(nemline)  :: tau_diff_neb,ncspi
   REAL(SP), DIMENSION(nspec)  :: nu,dumin,dumax
   REAL(SP), DIMENSION(nspec)  :: mduste,duste,oduste,sduste,tduste
-  REAL(SP) :: clump_ave,lboln,lbold,labs,gamma,norm,dq,du
+  REAL(SP) :: lboln,lbold,labs,gamma,norm,dq,du
 
   !---------------------------------------------------------------!
   !----------------------Test input params------------------------!
   !---------------------------------------------------------------!
 
-  IF (dust_type.LT.0.OR.dust_type.GT.6) THEN
+  IF (dust_type.LT.0.OR.dust_type.GT.7) THEN
      WRITE(*,*) 'ADD_DUST ERROR: unknown dust_type: ', dust_type
      STOP
   ENDIF
 
   IF (pset%uvb.LT.0) THEN
      WRITE(*,*) 'ADD_DUST ERROR: pset%uvb<0!'
+     STOP
+  ENDIF
+
+  IF ((dust_type.EQ.4).AND.(pset%dust_index.GT.0.5_SP)) THEN
+     ! Note the actual limit is 0.85/1.9 but we use 0.5 to allow slight inverted bump in legacy fits.
+     WRITE(*,*) 'ADD_DUST ERROR: pset%dust_index>0.5 for dust_type=4, leading to inverted UV bump'
+     STOP
+  ENDIF
+
+  IF ((dust_type.EQ.7).AND.(pset%dust_index.GT.0.988_SP).AND.(pset%uvb.GT.0.0)) THEN
+     WRITE(*,*) 'ADD_DUST ERROR: pset%dust_index>0.988 for dust_type=7, leading to inverted UV bump'
      STOP
   ENDIF
 
@@ -83,7 +94,8 @@ SUBROUTINE ADD_DUST(pset,csp1,csp2,specdust,mdust,ncsp1,ncsp2,nebdust)
    IF (pset%frac_obrun.GT.tiny_number.AND.pset%frac_obrun.LT.1.0) THEN
       IF (pset%dust1.GT.tiny_number.OR.pset%dust2.GT.tiny_number.OR.pset%dust3.GT.tiny_number.OR.dust_type.EQ.3) THEN
          IF (nebemlineinspec.EQ.1.AND.add_neb_emission.EQ.1) THEN
-           WRITE(*,*) 'ADD_DUST ERROR: dust attenuation is not implemented for 0 < frac_obrun < 1 if the emission lines are added to the spectra directly.'
+           WRITE(*,*) 'ADD_DUST ERROR: dust attenuation is not implemented for 0 < frac_obrun < 1 ' // &
+                        'if the emission lines are added to the spectra directly.'
            STOP
          ENDIF
       ENDIF
