@@ -285,7 +285,7 @@ SUBROUTINE SPS_SETUP(zin)
 
            IF (spec_type(1:3).EQ.'c3k') THEN
               READ(93,'(A5)') zlegend_str2(z)
-              READ(zlegend_str2(z),'(F4.2)') zlegendinit(z)
+              READ(zlegend_str2(z),'(F5.3)') zlegendinit(z)
               zlegendinit(z) = 10**zlegendinit(z)*zsol_spec
            ELSE
               READ(93,*) zlegendinit(z)
