@@ -12,16 +12,16 @@ FUNCTION ATTN_CURVE(lambda,dtype,pset)
   TYPE(PARAMS), INTENT(in) :: pset
   REAL(SP) :: tauv=1.0
   INTEGER  :: w63,w1,w2
-  REAL(SP) :: eb,zero=0.0,dd63=6300.00,lamv=5500.0,dlam=350.0,lamuvb=2175.0
+  REAL(SP) :: eb,zero=0.0,dd63=6300.00,lamv=5500.0,dlam=350.0,lamuvb=2175.0,Rv_mod
   REAL(SP), INTENT(in), DIMENSION(nspec) :: lambda
-  REAL(SP), DIMENSION(nspec) :: x,a,b,y,fa,fb,hack,cal00,reddy
+  REAL(SP), DIMENSION(nspec) :: x,a,b,y,fa,fb,hack,cal00,reddy,modcalz
   REAL(SP), DIMENSION(nspec) :: attn_curve,drude,tmp
 
   !---------------------------------------------------------------------!
 
   attn_curve = 0.0
 
-  IF (dtype.LT.0.OR.dtype.GT.6) THEN
+  IF (dtype.LT.0.OR.dtype.GT.7) THEN
      WRITE(*,*) 'ATTN_CURVE ERROR: dust_type out of range:',dtype
      STOP
   ENDIF
@@ -186,7 +186,37 @@ FUNCTION ATTN_CURVE(lambda,dtype,pset)
      reddy = reddy/2.505
 
      attn_curve = tauv*reddy
+
+  !----------Modified Calzetti attenuation (Noll+2009, Salim+2018)--------------!
+
+  ELSE IF (dtype.EQ.7) THEN
+
+     !Calzetti curve
+     w63   = locate(lambda,dd63)
+     cal00 = 0.0
+     cal00(w63+1:) = 1.17*( -1.857+1.04*(1E4/lambda(w63+1:)) ) + 1.78
+     cal00(1:w63)  = 1.17*(-2.156+1.509*(1E4/lambda(1:w63))-&
+          0.198*(1E4/lambda(1:w63))**2 + &
+          0.011*(1E4/lambda(1:w63))**3) + 1.78
+     !kappa_lam_calz = cal00/0.44 (Calzetti+2000)
+     !A_lam/A_V = kappa_lam/R_V 
+     !R_V=4.05 (Calzetti+2000)
+     cal00 = cal00/0.44/4.05 
+     w63   = locate(cal00,zero)
+     IF (w63.NE.nspec) THEN
+        cal00(w63+1:) = 0.0
+     ENDIF
+
+     !Drude profile for 2175A bump with width and central lam of the MW bump and free bump amplitude
+     drude = pset%uvb*(lambda*dlam)**2 / &
+          ( (lambda**2-lamuvb**2)**2 + (lambda*dlam)**2 )
+     !Modified R_V from Eq 4 of Salim+2018
+     Rv_mod = 4.05/((4.05+1.0)*(4400.0/5500.0)**pset%dust_index - 4.05)
+     !Modified Calzetti curve in the form of A_lam/A_V
+     modcalz = (cal00)*(lambda/lamv)**pset%dust_index + drude/Rv_mod
      
+     attn_curve = tauv*modcalz
+
   ENDIF
 
 
