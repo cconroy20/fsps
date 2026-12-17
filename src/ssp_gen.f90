@@ -25,6 +25,8 @@ SUBROUTINE SSP_GEN(pset,mass_ssp,lbol_ssp,spec_ssp)
   REAL(SP) :: hb_wght,dt,tco
   !array of IMF weights
   REAL(SP), DIMENSION(nm) :: wght
+  !mass in stars below the lowest isochrone mass
+  REAL(SP) :: mass_low
   !SSP spectrum
   REAL(SP), INTENT(inout), DIMENSION(nspec,ntfull) :: spec_ssp
   REAL(SP), DIMENSION(nspec,ntfull) :: tspec_ssp
@@ -166,7 +168,7 @@ SUBROUTINE SSP_GEN(pset,mass_ssp,lbol_ssp,spec_ssp)
              WRITE(*,'("age=",F5.2)') time(i)
 
         !compute IMF-based weights
-        CALL IMF_WEIGHT(mini(i,:),wght,nmass(i))
+        CALL IMF_WEIGHT(mini(i,:),wght,nmass(i),mass_low)
 
         !modify the horizontal branch
         !need the hb weight for the blue stragglers too
@@ -185,8 +187,10 @@ SUBROUTINE SSP_GEN(pset,mass_ssp,lbol_ssp,spec_ssp)
 
         ii = 1 + (i-1)*time_res_incr
 
-        !compute IMF-weighted mass of the SSP
-        mass_ssp(ii) = SUM(wght(1:nmass(i))*mact(i,1:nmass(i)))
+        !compute IMF-weighted mass of the SSP.  mass_low is the mass
+        !of the stars below the lowest isochrone mass, which are
+        !counted as alive but given no light (see imf_weight.f90)
+        mass_ssp(ii) = SUM(wght(1:nmass(i))*mact(i,1:nmass(i))) + mass_low
 
         !add in remant masses
         IF (add_stellar_remnants.EQ.1) THEN
