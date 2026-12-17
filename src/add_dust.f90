@@ -43,7 +43,7 @@ SUBROUTINE ADD_DUST(pset,csp1,csp2,specdust,mdust,ncsp1,ncsp2,nebdust)
   REAL(SP), DIMENSION(nemline), INTENT(out) :: nebdust
   INTEGER :: qlo,ulo,iself=0
   REAL(SP), DIMENSION(nspec)  :: diff_dust,tau_diff,cspi,cspy
-  REAL(SP), DIMENSION(nemline)  :: tau_diff_neb,ncspi
+  REAL(SP), DIMENSION(nemline)  :: tau_diff_neb,diff_dust_neb,ncspi
   REAL(SP), DIMENSION(nspec)  :: nu,dumin,dumax
   REAL(SP), DIMENSION(nspec)  :: mduste,duste,oduste,sduste,tduste
   REAL(SP) :: lboln,lbold,labs,gamma,norm,dq,du
@@ -154,7 +154,13 @@ SUBROUTINE ADD_DUST(pset,csp1,csp2,specdust,mdust,ncsp1,ncsp2,nebdust)
   ! Add the lines from the older stars, with the extra attenuation of those stars
   ncspi = ncspi + ncsp2 * EXP(-pset%dust3*tau_diff_neb)
   ! Now apply the diffuse dust attenuation to the nebular lines
-  nebdust = (1-pset%frac_nodust) * ncspi * EXP(-pset%dust2 * tau_diff_neb) + &
+  ! normalize diffuse dust curve unless Witt & Gordon (as for the continuum)
+  IF (dust_type.EQ.3) THEN
+    diff_dust_neb = EXP(-tau_diff_neb)
+  ELSE
+    diff_dust_neb = EXP(-pset%dust2 * tau_diff_neb)
+  ENDIF
+  nebdust = (1-pset%frac_nodust) * ncspi * diff_dust_neb + &
             pset%frac_nodust * ncspi
 
   !---------------------------------------------------------------!
@@ -170,7 +176,8 @@ SUBROUTINE ADD_DUST(pset,csp1,csp2,specdust,mdust,ncsp1,ncsp2,nebdust)
   IF (add_dust_emission.EQ.1) THEN
 
      !only add dust emission if there is absorption
-     IF (pset%dust2.GT.tiny_number.OR.pset%dust1.GT.tiny_number) THEN
+     IF (pset%dust2.GT.tiny_number.OR.pset%dust1.GT.tiny_number.OR.&
+         pset%dust3.GT.tiny_number.OR.dust_type.EQ.3) THEN
 
         iself=0
         !compute Lbol both before and after dust attenuation
