@@ -230,11 +230,12 @@ MODULE SPS_UTILS
   END INTERFACE 
 
   INTERFACE
-     SUBROUTINE IMF_WEIGHT(mini,wght,nmass)
+     SUBROUTINE IMF_WEIGHT(mini,wght,nmass,mass_low)
        USE sps_vars
        REAL(SP), INTENT(inout), DIMENSION(nm) :: wght
        REAL(SP), INTENT(in), DIMENSION(nm)    :: mini
        INTEGER, INTENT(in) :: nmass
+       REAL(SP), INTENT(out), OPTIONAL :: mass_low
      END SUBROUTINE IMF_WEIGHT
   END INTERFACE 
 

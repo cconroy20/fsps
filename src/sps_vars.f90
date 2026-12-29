@@ -389,7 +389,6 @@ MODULE SPS_VARS
 
   !min/max masses for the IMF
   REAL(SP) :: imf_lower_limit = 0.08, imf_upper_limit=120.
-  REAL(SP) :: imf_lower_bound
 
   !Salpeter IMF index
   REAL(SP) :: salp_ind= 2.35

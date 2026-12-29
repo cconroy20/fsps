@@ -777,14 +777,6 @@ SUBROUTINE SPS_SETUP(zin)
      ENDDO
   ENDDO
 
-  !this is necessary because Geneva does not extend below 1.0 Msun
-  !see imf_weight.f90 for details
-  IF (isoc_type.EQ.'gnva') THEN
-     imf_lower_bound = MINVAL(mini_isoc(zmin,1,1,1:nmass_isoc(zmin,1,1)))*0.99
-  ELSE
-     imf_lower_bound = imf_lower_limit
-  ENDIF
-
   ENDIF
 
   !----------------------------------------------------------------!
