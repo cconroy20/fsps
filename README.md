@@ -1,6 +1,6 @@
 FSPS: Flexible Stellar Population Synthesis
 =====
-version 4.0
+version 4.1
 
 References
 ---------

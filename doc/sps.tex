@@ -10,8 +10,8 @@
 
 \begin{document}
 
-\centerline{\bf\large Manual for FSPS v4.0}
-\centerline{July 29, 2026}
+\centerline{\bf\large Manual for FSPS v4.1}
+\centerline{Dec 29, 2026}
 \vspace{0.2in}
 
 \noindent{\bf 1. Overview}
@@ -80,8 +80,7 @@ $\lambda\approx2.4\mu m$.  The TP-AGB spectra are extrapolated blueward with
 simpler linear slopes (as advocated in Lancon \& Wood 2002).  The spectra of the
 carbon stars are now extrapolated redward with the Aringer et al. (2009)
 synthetic carbon star spectral library.  The spectra of the oxygen-rich TP-AGB
-stars are now extrapolated with the latest version of the PHOENIX stellar
-spectral library (the BT-SETTL library).
+stars are now extrapolated with the main stellar grid, by default.
 
 \vspace{0.1in}
 \noindent{\bf 1.4 Units}
@@ -93,7 +92,7 @@ This code produces two types of files.  The first are spectral files
 $f_\nu$.  Integrating over frequency generates the bolometric luminosity of the
 spectrum.  Wavelengths are in angstroms {\it in vacuum}, and the wavelength
 array for the stellar libraries can be found in the files
-\texttt{C3K/c3k\_lr\.lambda} and \texttt{MILES/miles\.lambda}.  The full
+\texttt{C3K/c3k\_lr/c3k\_lr\.lambda} and \texttt{MILES/miles\.lambda}.  The full
 wavelength array is also now printed in the first line in the \texttt{*.spec}
 files.  The spectral resolution of the library is given in km/s dispersion in
 the e.g. \texttt{C3K/c3k\_hr.res} files; negative numbers indicate approximate
@@ -110,7 +109,7 @@ $M_\odot$, $L_\odot$, and $M_\odot$ yr$^{-1}$, respectively.
 \vspace{0.1in}
 
 \noindent
-The code allows the user to specify a redshift (see Section 3.1.2 below).
+The code allows the user to specify a redshift (see Section 2.1.1 below).
 Specifying a non-zero redshift affects {\it both} the computed magnitudes and
 spectra.  There are two qualitatively different options for redshifting.  See
 the parameter \texttt{redshift\_colors} below for more details.  The returned
@@ -200,10 +199,11 @@ can also be included.  Currently supported attenuation models include a
 power-law curve with index \texttt{dust\_index}, a Milky-Way-like curve
 (following CCM89 but with a variable UV bump strength), a Calzetti et al. (2000)
 curve, models from Witt \& Gordon (2000) and Gordon et al. (2003) and the
-parameterized models from Kriek \& Conroy (2013) and Reddy et al. (2015).  Note
-that one can specify an effective uniform screen (as commonly employed when
-implementing the Calzetti curve, although technically one should not think of of
-the Calzetti law as representing a uniform screen) by setting
+parameterized models from Kriek \& Conroy (2013), Reddy et al. (2015), and Noll
+et al. (2009).  Note that one can specify an effective uniform screen (as
+commonly employed when implementing the Calzetti curve, although technically one
+should not think of of the Calzetti law as representing a uniform screen) by
+setting
 \texttt{dust1}$=0.0$.
 
 \vspace{0.1in}
@@ -271,7 +271,7 @@ Byler et al. (2017).   This feature is off by default (for reasons of speed),
 and the relevant switch is \texttt{add\_neb\_emission}.  One can also
 selectively turn off the continuum emission, choose between Cloudy tables that
 do or do not include dust, and can vary the gas-phase metallicity and ionization
-parameter.
+parameter.  The line list is \texttt{data/emlines\_info\.dat}
 
 \vspace{0.1in}
 \noindent{\bf 1.14 Bursts of star formation}
@@ -352,7 +352,7 @@ parameters.  Both parameters and common variables can be seen by all routines
 and thus do not have to be explicitly passed during a call to a routine.  The
 difference between the two is that the parameters are defined once in
 \texttt{sps\_vars.f90} and thereafter cannot be changed.  The common variables,
-by contrast, can be changed by various routines (see $\S$ 3.1.1).  Be careful
+by contrast, can be changed by various routines (see $\S$ 2.1.1).  Be careful
 when changing common variables!  The variables in this module are
 well-documented.  Most parameters should not be changed.
 
@@ -362,7 +362,7 @@ IDL).  There are two main structures that are used extensively in many routines.
 One of these is defined to conveniently handle the output of the
 \texttt{compsp.f90} routine; it should not be of much concern for most users.
 The second structure defines the parameter set.  It is sufficiently important to
-warrant a more detailed discussion (see $\S$ 3.1.2).
+warrant a more detailed discussion (see $\S$ 2.1.2).
 
 \vspace{0.1in}
 \noindent{\bf 2.1.1  Defining the isochrones, stellar libraries, and
@@ -461,10 +461,11 @@ have any effect.
 \end{itemize}
 
 \begin{itemize}
-\item \texttt{neblineinspec}
+\item \texttt{nebemlineinspec}
 Parameter to turn on/off the inclusion of nebular lines in the spectrum.
 \texttt{add\_neb\_emission} must be turned on for this option to have any
-effect.
+effect. Line luminosities are still computed and stored in the output structure
+even if this option is turned off.
 {\it Default is on.}
 \end{itemize}
 
@@ -501,21 +502,21 @@ Common variable defining the attenuation curve for the diffuse dust component:
   \item {\bf 1:} Milky Way extinction law parameterized by Cardelli et al.
     (1989), with variable UV bump strength; see variables \texttt{mwr} and
     \texttt{uvb} below.
-  \item {\bf 2:} Calzetti et al. (2000) attenuation curve.  Note that if this
-    option is set then the dust attenuation is applied to all starlight equally
-    (not split by age), and therefore the only relevant parameter is
-    \texttt{dust2} (defined below), which sets the overall normalization (you
-    must set \texttt{dust1}$=0.0$ for this to work correctly).
+  \item {\bf 2:} Calzetti et al. (2000) attenuation curve.
   \item {\bf 3:} allows the user to access a variety of attenuation curve models
     from Witt \& Gordon (2000).  See the parameters \texttt{wgp1},
-    \texttt{wgp2}, and \texttt{wgp3} in $\S$3.1.2.  In this case the parameters
-    \texttt{dust1} and \texttt{dust2} have no effect because the WG00 models
-    specify the full attenuation curve.
+    \texttt{wgp2}, and \texttt{wgp3} in $\S$2.1.2.  In this case the parameters
+    \texttt{dust2} has no effect because the WG00 models specify the full
+    attenuation curve.
   \item {\bf 4: } Kriek \& Conroy (2013) attenuation curve.  In this model the
     slope of the curve, set by the variable \texttt{dust\_index}, is linked to
     the strength of the UV bump.
   \item {\bf 5: } the SMC bar extinction curve from Gordon et al. (2003).
   \item {\bf 6: } Reddy et al. (2015) attenuation curve.
+  \item {\bf 7: } modified Calzetti et al. (2000) attenuation curve (Noll et al.
+    2009, Salim et al. 2018) with a variable UV bump strength and variable
+    slope.  The slope is set by the variable \texttt{dust\_index} and the UV
+    bump strength is set by the variable \texttt{uvb}.
   \end{itemize}
 
 {\it Default is 0.}
@@ -629,12 +630,13 @@ history, IMF, dust, and stellar evolution parameters.
   The metallicity is specified as an integer ranging between 1 and \texttt{NZ} for the
   isochrones.  A lookup table for the actual metallicities corresponding to the
   integer values is provided at the end of this manual. Note that
-  $Z_\odot=0.0190$.
+  $Z_\odot$ value depends on the isochrones being used.
   {\it Default value is 1}.
 \item{\texttt{afeindx}} Alpha-enhancement index.
   The $\alpha$ enhancement is specified as an integer ranging between 1 and
-  \texttt{N\_AFE} for the isochrones.  This can only be changed if the
+  \texttt{nafe} for the isochrones.  This can only be changed if the
   isochrones and stellar libraries are $\alpha$-enhanced (see $\S$2.1.1).
+  Current $\alpha$-enhancement grid points are -0.2, 0, +0.2, +0.4, +0.6.
   {\it Default value is 1}.
 \item{\texttt{imf1}} Logarithmic slope of the IMF over the range
   $0.08<M<0.5\,\Msun$.  Only used if \texttt{imf\_type}$=2$.
@@ -643,7 +645,7 @@ history, IMF, dust, and stellar evolution parameters.
   $0.5<M<1.0\,\Msun$.  Only used if \texttt{imf\_type}$=2$.
   {\it Default value is 2.3}.
 \item{\texttt{imf3}} Logarithmic slope of the IMF over the range
-  $1.0<M<100\,\Msun$.  Only used if \texttt{imf\_type}$=2$.
+  $1.0<M<120\,\Msun$.  Only used if \texttt{imf\_type}$=2$.
   {\it Default value is 2.3}.
 \item{\texttt{vdmc}} IMF parameter defined in van Dokkum 2008.  Only
   used if \texttt{imf\_type}$=3$.
@@ -655,7 +657,7 @@ history, IMF, dust, and stellar evolution parameters.
   \texttt{data/ev\_phases.tex} for phase options).  Only available with for
   isochrones with phase information.  All phases used when set to -1.
   {\it Default value is -1}.
-\item{\texttt{masscut}} Only include masses below {\texttt{masscut} in the
+\item{\texttt{masscut}} Only include masses below \texttt{masscut} in the
   synthesis.
   {\it Default value is 150.0}.
 \item{\texttt{imf\_filename}} Filename of the tabulated IMF file located in the
@@ -684,7 +686,7 @@ history, IMF, dust, and stellar evolution parameters.
   {\it Default value is 0.0}.}
 \item{\texttt{igm\_factor}} Factor by which to multiply the default IGM
   absorption optical depth.
-    {\it Default value is 1.0}.}
+    {\it Default value is 1.0}.
 \end{itemize}
 
 \vspace{0.5cm}
@@ -760,7 +762,7 @@ history, IMF, dust, and stellar evolution parameters.
 \begin{itemize}
 \item{\texttt{dust\_tesc}} Stars younger than \texttt{dust\_tesc} are attenuated
   by both \texttt{dust1} and \texttt{dust2}, while stars older are attenuated by
-  \texttt{dust2} only.  Units are log(yrs).
+  \texttt{dust2} and \texttt{dust3} only.  Units are log(yrs).
   {\it Default value is 7.0}.
 \item{\texttt{dust1}} Dust parameter describing the attenuation of young stellar
   light, i.e. where $t\leq$\texttt{dust\_tesc} (for details, see Conroy et al.
@@ -769,17 +771,25 @@ history, IMF, dust, and stellar evolution parameters.
 \item{\texttt{dust2}} Dust parameter describing the attenuation of all stellar
   light.  Specifically, it is the opacity at 5500\AA.
   {\it Default value is 0.0}.
-\item{\texttt{dust3}} Optical depth of dust affectting only old stellar light,
-  i.e. where $t>$\texttt{dust\_tesc}
+\item{\texttt{dust3}} Optical depth of dust affecting only old stellar light,
+  i.e. where $t>$\texttt{dust\_tesc}, on top of dust2 which affects all stellar
+  light. It uses the same attenuation curve as dust2.
   {\it Default value is 0.0}.
 \item{\texttt{frac\_nodust}} Fraction of starlight that is not attenuated by the
   diffuse dust component (i.e. that is not affected by \texttt{dust2}).
   {\it Default value is 0.0}.
-\item{\texttt{frac\_obrun}} Fraction of starlight that is not attenuated by the
-  birth cloud dust component (i.e. that is not affected by \texttt{dust1}).
+\item{\texttt{frac\_obrun}} Fraction of young stars that are not embedded in
+  their birth cloud (``OB runaways'').  Their light is not attenuated by
+  \texttt{dust1}, their ionizing photons escape, and they produce no nebular
+  emission.  The nebular emission is scaled by $(1-$\texttt{frac\_obrun}$)$
+  and is attenuated by \texttt{dust1}.  FSPS stops with an error if
+  $0<$\texttt{frac\_obrun}$<1$ and any dust is present while
+  \texttt{nebemlineinspec}$=1$, because the lines cannot then be separated
+  from the runaway starlight.  In this case set \texttt{nebemlineinspec}$=0$
+  and use the line luminosities returned in \texttt{ocompsp\%emlines}.
   {\it Default value is 0.0}.
 \item{\texttt{dust\_index}} Power--law index of the diffuse dust attenuation
-  curve.  Only used when \texttt{dust\_type}=0 or 4.
+  curve.  Only used when \texttt{dust\_type}=0, 4, or 7.
   {\it Default value is -0.7}.
 \item{\texttt{dust1\_index}} Power--law index of the birth cloud dust
   attenuation curve.  Used for all dust types.
@@ -790,7 +800,9 @@ history, IMF, dust, and stellar evolution parameters.
   {\it Default value is 3.1}.
 \item{\texttt{uvb}} Parameter characterizing the strength of the 2175\AA\,
   extinction feature with respect to the standard Cardelli et al.  determination
-  for the MW.  Only used when \texttt{dust\_type}=1.
+  for the MW.  Only used when \texttt{dust\_type}=1. For \texttt{dust\_type}=7
+  this parameter is the absolute amplitude of the bump, not relative to Milky
+  Way
   {\it Default value is 1.0}.
 \item{\texttt{wgp1}} Integer specifying the optical depth in the Witt \& Gordon
   2000 (WG00) models.  Values range from $1-18$, corresponding to optical depths
@@ -874,7 +886,7 @@ history, IMF, dust, and stellar evolution parameters.
 
 \noindent
 We now discuss the purpose and syntax of the routines in this package.
-$\S$3.2.1 discusses the example routines provided in FSPS that demonstrate how
+$\S$2.2.1 discusses the example routines provided in FSPS that demonstrate how
 many of these routines are used.  Routines included in the \texttt{src}
 directory that are {\it not} discussed below are meant to only be accessed
 through other routines.
@@ -1145,7 +1157,7 @@ Padova & BaSTI & MIST & Geneva & PARSEC & BPASS\\
 \end{tabular}
 \end{center}
 \tablecomments{$Z_\odot=0.0190$ for Padova, $Z_\odot=0.0200$ for BaSTI
-  and Geneva, $Z_\odot=0.0191$ for MIST, $Z_\odot=0.0152$ for PARSEC,
+  and Geneva, $Z_\odot=0.0185$ for MIST, $Z_\odot=0.0152$ for PARSEC,
   and $Z_\odot=0.020$ for BPASS.}
 \end{table}
 

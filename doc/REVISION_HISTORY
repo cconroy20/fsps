@@ -152,15 +152,15 @@
  - added THEMIS dust emission model
 
 
-07/30/27
+07/30/26
  - release of v4.0
  - Updated the MIST isochrones to MIST v2.5 (Z_sun=0.0185 vs the old AGSS09
    0.0134) and including alpha-enhanced versions.  See Dotter et al. 2025 and
    Park et al. 2025 for details.
  - Added C3K spectra, using C3K v2.3 with microturbulence=1, and including
    alpha-enhanced versions for the low resolution spectra.  Also uses the MIST2
-   definition of solar metallicity, Z_sun=0.0185 (Dotter et al 25, Dotter et al
-   08). The low resolution C3K models are now the default.
+   definition of solar metallicity, Z_sun=0.0185 (Dotter et al 2025, Dotter et
+   al 2008). The low resolution C3K models are now the default.
  - Different C3K libraries (e.g. for different resolution) are located in
    different subdirectory along with their metadata. Note that an earlier
    version of C3K solar scaled models (C3K/v1.3, R~3000) was introduced since
@@ -187,3 +187,56 @@
  - Turn off use of the WMBasic hot star library by default.
  - Fixed a bug in the stellar remnant calculation for low IMF upper limits.
    (82a8735)
+
+12/30/26
+ - release of v4.1
+ - Fixed SSP masses and spectra at young ages for the MIST v2.5 isochrones,
+   which do not extend down to 0.1 Msun below log(age) ~ 6.4. These stars are
+   now counted in mass_ssp at their initial mass, but contribute no light.  This
+   also replaces the imf_lower_bound special case for Geneva, which left lower
+   mass stars out of both mass and light computations. Fixed the stellar
+   remnant masses when imf_lower_limit is above 8.5 Msun (#93)
+ - All 13 C3K metallicities are now read.  Previously only the 11 with
+   [Fe/H] <= 0 were read, so isochrones with [Fe/H] > 0 used the solar
+   metallicity spectra.  For a 3 Gyr SSP this changes the 3600-7400 A
+   spectrum by 4.6% (rms) at [Fe/H] = +0.25 and 8.2% at +0.50.  Thanks to
+   Nikhil Garuda.  (#89, #88)
+ - Fixed reading of the C3K metallicity grid: [Fe/H] values ending in 5
+   (e.g. -0.25, -1.75) were read as 0.05 dex closer to solar, so spectra
+   were interpolated in metallicity using misplaced grid points.  (#88)
+ - Updated the physical constants to the CODATA 2018 and IAU 2015 nominal
+   values (c, h, k, G, Lsun, Msun, Rsun); derived constants such as the
+   Stefan-Boltzmann constant are now computed from these.  Spectra are ~2%
+   fainter as a result. Thanks to Elijah Matthews (#83, #88)
+ - Updated the nebular emission line wavelengths in emlines_info.dat and the
+   nebular line tables; these can now be traced to Cloudy v25.00.  The
+   previous air-to-vacuum correction shifted lines redward of 0.2 micron by
+   4.5 km/s, and several other lines had larger errors from changes in the
+   atomic data or transcription errors. h/t to Nikhil Garuda (#87, #88)
+ - Fixed the line wavelength grid in the nebular line tables with dust
+   (cloudy_dust=1) for the MIST, PARSEC and Padova isochrones, which listed
+   an older, shorter set of lines.  Data files only.  (4adeca3)
+ - Fixed the dust attenuation of young stars when 0 < frac_obrun < 1.  The
+   ionizing continuum now comes only from the runaway stars, unattenuated by
+   dust1; previously it was scaled by frac_obrun twice and partly attenuated
+   by dust1.  The nebular lines of the embedded young stars are now all
+   attenuated by dust1; previously a fraction frac_obrun of them escaped it.
+   Nebular lines from old stars now also receive the dust3 attenuation.
+   FSPS now stops with an error if nebemlineinspec=1 in this case, since
+   attenuation of lines added directly to the spectrum is not implemented
+   for 0 < frac_obrun < 1.  (#88)
+ - Dust is no longer skipped when dust3 is the only non-zero dust optical
+   depth.  (#88)
+ - Dust emission is now added whenever the dust absorbs light.  It was
+   skipped when dust1 = dust2 = 0, so no light was re-emitted for the Witt
+   & Gordon curves (dust_type=3), whose optical depth does not depend on
+   dust2, or when only dust3 was non-zero.
+ - Added the modified Calzetti attenuation curve of Noll et al. (2009) and Salim
+   et al. (2018) as dust_type=7, with dust_index setting the power-law slope and
+   uvb the 2175 A bump amplitude.  FSPS now stops with an error for dust_index
+   values that invert the UV bump: dust_index > 0.5 for dust_type=4, and
+   dust_index > 0.988 with uvb > 0 for dust_type=7. Thanks to Irene Shivaei
+   (#91)
+ - Documentation: added links to the reference papers in the README (thanks
+   to Warrick Ball, #78), and noted that the high resolution alpha-enhanced
+   C3K models are available from the developers.
